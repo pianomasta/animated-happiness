@@ -1,0 +1,168 @@
+* PGP
+
+PGP supports both [[symmetric-encryption][symmetric, PSK (pre-shared key) encryption]];
+and [[asymmetric-encryption][asymmetric, public-private key encryption]].
+
+<<symmetric-encryption>>
+
+** Symmetric encryption
+
+~gpg --symmetric~:\\
+Symmetric encryption involves the use of a PSK whose use enables the decryption of ciphertext.
+
+~gpg --personal-cipher-preferences $algorithms~:\\
+You may select an algorithm for encyption. Some may not be allowed within the OpenPGP standard
+in the interest of the security of messages.
+
+~gpg --cipher-algo $algorithm~:\\
+If you want to use an algorithm not present in the OpenPGP standard, you may specify it here.
+
+<<asymmetric-encryption>>
+
+** Asymmetric encryption
+
+~gpg --recipient $name~:\\
+Asymmetric encryption involves the [[encrypting-a-message][use]] of the public key of a message recipient
+to enable the use of the recipient's private key to decrypt ciphertext;
+or the [[signing-a-message][use]] of the private key of a message author
+to enable the use of the author's public key to verify messages.
+
+<<signing-a-message>>
+
+*** Signing a message
+
+~gpg --sign~:\\
+A message is verified by the recipients by the use of the author's public key.
+
+<<encrypting-a-message>>
+
+*** Encrypting a message for designated recipients
+
+~gpg --encrypt --recipient $name~:\\
+A message is decrypted by the recipients by the use of the recipients' private keys.
+There may be one or many recipients of an encrypted message. Recipientship is a semigroup.
+
+*** Signing and encrypting a message
+
+~gpg --sign --encrypt --recipient $name~:\\
+A message can be both signed and encrypted.
+
+*** Tact and statefulness
+
+There is usefulness in asymmetric encryption that there is no need for the perhaps-surreptitious
+sharing of information necessary to decrypt messages which also is sensitive; which also can
+compromise the security of the relationship between the two conversants.
+There is only the sharing of identities--public keys--involved in asymmetric encryption.
+
+*** Arithmetic
+
+Involved with public keys' action, in the wealth of their private mates, is:
++ security
++ verification
+Involved with private keys' action, in the wealth of their public mates, is:
++ revelation
++ decryption
+
+*** Keys
+
+Keypairs, and perhaps-virtuously /keys/, with two parts, and otherwise /persons/,
+are identified shortly, albeit uniquely, with fingerprints. They are short public keys:
+
+~0000 2222 3333 5555 7777 1111 1313 1717 1919~
+
+You might not always have your key. If you lost it, your use of your key
+intersecting with your personal identity could become a problem. If you lost it
+to an adversary, it could /likely/ become a problem. There is no need for this to last long.
+
+The use of PGP depends on the correct time, so keys can formally expire
+in their usefulness. Properly, it's a signature on the key that lasts a certain time. So be careful
+what life you give your keys. You should put /some/ expiry date on it,
+as you can opt in any case for a very long time. Or if you allow it to not expire,
+you can destroy it to see if a powerful mind will demonstrate latent power
+and sign a message with it.
+
+~gpg --full-generate-key~:\\
+A key is generated with machine assistance\\
+with identifying characteristics:
+1. name
+2. e-mail address
+3. comment
+and with some parameters:
++ cryptographic algorithm
++ keysize
++ expiry
+
+The author recommends the use of RSA [and RSA] for the cryptographic algorithm.
+He also recommends having a large keysize. But you may want a more versatile key,
+as the keysize directs the time to wait before a message can be encrypted or signed with the key.
+
+~gpg --generate-key~:\\
+On the variety of systems endowed with defaults, there is a simpler process for key generation\\
+with identifying characteristics:
+1. name
+2. e-mail address
+
+*** Synopsis
+
+This is a synoptic view of the use of encrypted communication using GNU Privacy Guard.
+
+#+BEGIN_SRC shell-history
+doas pkg_add gpg
+gpg --full-generate-key
+cat message | gpg --sign --encrypt --recipient death --armor --output message.asc
+neomutt death@friendzones.local < message.asc
+#+END_SRC
+
+** Modes of ciphertext
+
+There are both the generic mode of ciphertext
+and the ASCII armor mode of sane and legible ciphertext.
+
+~gpg~:\\
+The indiscrete generic mode of bytes is rather indiscernible to plain view.
+But it is *not indistinct* from stochastic bytestream. Run a ~file~ on one of them, for example.
+The typical extension for one of these messages is ~.gpg~.
+
+~gpg --armor~:\\
+The ASCII armor mode of ciphertext looks like this:
+
+#+BEGIN_SRC pgp
+-----BEGIN PGP MESSAGE-----
+
+jA0ECQMIHN1eNkNhiKvu0j4BXr37jqwMTuK7Zh5uyLUimWVYhESPVNnt1liolxvp
+xp9ZoiM+98KfCfaQSfnHRx213uyp+JRoEbNZt++39A==
+=fTxm
+-----END PGP MESSAGE-----
+#+END_SRC
+
+The typical extension for one of these messages is ~.asc~.
+
+** Decrypting a message
+
+~gpg --decrypt~:\\
+Decrypting a symmetrically encrypted message requires the PSK proper to the message.
+Decrypting an asymmetrically encrypted message requires the private key
+proper to the recipient proper to the message.
+
+#+BEGIN_SRC text
+symmetric
+PSK << message
+
+asymmetric
+private key << recipient << message
+#+END_SRC
+
+* Glossary
+
+*GPG*\\
+GNU Privacy Guard; a strong software PGP implementation
+
+*OpenPGP*\\
+encryption standard for establishing basic minimum force of use of PGP encryption
+
+*PGP*\\
+Pretty Good Privacy; encryption method involving
+hashing, compression, symmetric encryption, asymmetric encryption
+
+*PSK*\\
+pre-shared key; password
